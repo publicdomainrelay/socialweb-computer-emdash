@@ -14,7 +14,7 @@ const ECHO_WASM = Uint8Array.from([
 	0x84, 0x0b,
 ]);
 const blobCid = `b${base32nopad.encode(Uint8Array.from([0x01, 0x55, 0x12, 0x20, ...new Uint8Array(await crypto.subtle.digest("SHA-256", ECHO_WASM))])).toLowerCase()}`;
-const SUBMIT = "com.publicdomainrelay.temp.market.submitRfp";
+const SUBMIT = "computer.socialweb.market.submitRfp";
 const LIST = "com.atproto.repo.listRecords";
 const BIDDER = "https://bidder.example";
 const echoModule = (calls: string[] | null, anyRecords?: string[]) => ({
@@ -28,20 +28,20 @@ const echoModule = (calls: string[] | null, anyRecords?: string[]) => ({
 	...(anyRecords && { anyRecords }),
 });
 
-// The signed RFP the live bidders accepted (at://did:plc:lpfuqerea3deuoyrn7ojser4/com.publicdomainrelay.temp.market.rfp/3mzof3sr6ez2e).
+// The signed RFP the live bidders accepted (at://did:plc:lpfuqerea3deuoyrn7ojser4/computer.socialweb.market.rfp/3mzof3sr6ez2e).
 const RFP_REPO = "did:plc:lpfuqerea3deuoyrn7ojser4";
 const RFP = {
-	$type: "com.publicdomainrelay.temp.market.rfp",
+	$type: "computer.socialweb.market.rfp",
 	domain: "compute",
 	payload: {
 		cid: "bafyreigh3k4lw4txsk4ojkx3b3x7i32umdi26vmzo2vw3oxyxkfyfckvja",
-		uri: "at://did:plc:lpfuqerea3deuoyrn7ojser4/com.publicdomainrelay.temp.compute.vm/3mzof3sah7v2t",
+		uri: "at://did:plc:lpfuqerea3deuoyrn7ojser4/computer.socialweb.compute.vm/3mzof3sah7v2t",
 		$type: "com.atproto.repo.strongRef",
 	},
 	policies: [
 		{
 			cid: "bafyreigr27gkscq2otmv5xfmyx3t2s32ga63xcwp2amafubjyxfd4oky5y",
-			uri: "at://did:plc:lpfuqerea3deuoyrn7ojser4/computer.socialweb.temp.policy.ghalite/3mzof3sjie32i",
+			uri: "at://did:plc:lpfuqerea3deuoyrn7ojser4/computer.socialweb.policy.ghalite/3mzof3sjie32i",
 			$type: "com.atproto.repo.strongRef",
 		},
 	],
@@ -100,7 +100,7 @@ describe("module call routes", () => {
 	}
 
 	it("proxies a call through the user's PDS with the atproto-proxy header", async () => {
-		const params = { repo: "did:plc:bidder", collection: "com.publicdomainrelay.temp.market.bid" };
+		const params = { repo: "did:plc:bidder", collection: "computer.socialweb.market.bid" };
 		await host.http.respond(`${ALICE.pds}/xrpc/${LIST}?${new URLSearchParams(params)}`, json({ records: [] }));
 		const ran = await run([{ nsid: LIST, params, proxy: "did:plc:bidder#atproto_pds" }]);
 		expect(ran.data.rounds[0].calls).toEqual([{ nsid: LIST, ok: true, output: { records: [] } }]);
@@ -115,7 +115,7 @@ describe("module call routes", () => {
 			json({ token: "service-token" }),
 		);
 		await host.http.respond(`${BIDDER}/xrpc/${SUBMIT}`, json({ status: "intent-recorded" }));
-		const input = { rfpUri: `at://${ALICE.did}/com.publicdomainrelay.temp.market.rfp/3rfp`, rfpCid: "bafyrfp" };
+		const input = { rfpUri: `at://${ALICE.did}/computer.socialweb.market.rfp/3rfp`, rfpCid: "bafyrfp" };
 		const ran = await run([{ nsid: SUBMIT, input, service: BIDDER }]);
 		expect(ran.data.rounds[0].calls).toEqual([{ nsid: SUBMIT, ok: true, output: { status: "intent-recorded" } }]);
 		const sent = host.http.requests().find((item) => item.url === `${BIDDER}/xrpc/${SUBMIT}`);
@@ -126,7 +126,7 @@ describe("module call routes", () => {
 	});
 
 	it("reads from a DID service's own PDS without a token", async () => {
-		const params = { repo: OPERATOR.did, collection: "com.publicdomainrelay.temp.market.offering" };
+		const params = { repo: OPERATOR.did, collection: "computer.socialweb.market.offering" };
 		await queueIdentity(host, didDocument([], OPERATOR), 1, OPERATOR);
 		await host.http.respond(`${OPERATOR.pds}/xrpc/${LIST}?${new URLSearchParams(params)}`, json({ records: [] }));
 		const ran = await run([{ nsid: LIST, params, service: OPERATOR.did }]);
@@ -137,7 +137,7 @@ describe("module call routes", () => {
 	});
 
 	it("signs with one sealed key per user and session DID", async () => {
-		const record = { $type: "com.publicdomainrelay.temp.market.rfp", domain: "compute", createdAt: "2026-11-08T00:00:00.000Z" };
+		const record = { $type: "computer.socialweb.market.rfp", domain: "compute", createdAt: "2026-11-08T00:00:00.000Z" };
 		const first = await run([
 			{ nsid: ATTEST_NSID, input: { repository: ALICE.did } },
 			{ nsid: ATTEST_NSID, input: { repository: ALICE.did, record } },

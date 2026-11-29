@@ -83,10 +83,10 @@ describe("atproto integrations", () => {
 	it("requests scope groups progressively", async () => {
 		const a = await subscriber("a@example.com");
 		const first = await connect(host, a, "socialweb-computer", ["associate"]);
-		expect(first.par.get("scope")).toBe("atproto rpc:com.publicdomainrelay.temp.requester.associateConfirm?aud=*");
+		expect(first.par.get("scope")).toBe("atproto rpc:computer.socialweb.requester.associateConfirm?aud=*");
 		const upgrade = await connect(host, a, "socialweb-computer", ["associate", "tangled"]);
 		expect(upgrade.par.get("scope")).toBe(
-			"atproto rpc:com.publicdomainrelay.temp.requester.associateConfirm?aud=* repo:sh.tangled.graph.vouch?action=create&action=update",
+			"atproto rpc:computer.socialweb.requester.associateConfirm?aud=* repo:sh.tangled.graph.vouch?action=create&action=update",
 		);
 		await queueListing(host);
 		const listed = await call(host, a, "integrations", { did: ALICE.did });
